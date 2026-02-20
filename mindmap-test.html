@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾光剪 - 思维导图渲染测试</title>
+  <!-- 引入 Noto Serif SC 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- 引入 html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #3D2914;
+      margin-bottom: 20px;
+      font-size: 32px;
+    }
+
+    .controls {
+      margin-bottom: 30px;
+      display: flex;
+      gap: 15px;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-family: 'Noto Serif SC', serif;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-render {
+      background: #8B4513;
+      color: white;
+    }
+
+    .btn-render:hover {
+      background: #6B3410;
+      transform: translateY(-2px);
+    }
+
+    .btn-export {
+      background: #D2691E;
+      color: white;
+    }
+
+    .btn-export:hover {
+      background: #A0522D;
+      transform: translateY(-2px);
+    }
+
+    #preview-area {
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 15px 25px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+    }
+
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+    }
+
+    .info {
+      margin-top: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      max-width: 600px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .info h3 {
+      color: #8B4513;
+      margin-bottom: 10px;
+    }
+
+    .info pre {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 拾光剪 - 思维导图渲染测试</h1>
+
+  <div class="controls">
+    <button class="btn-render" onclick="renderTest()">🎨 渲染思维导图</button>
+    <button class="btn-export" onclick="exportTest()">📥 导出 PNG</button>
+  </div>
+
+  <div id="preview-area"></div>
+
+  <div id="status" class="status"></div>
+
+  <div class="info">
+    <h3>📋 Mock 测试数据</h3>
+    <pre id="mock-data-display"></pre>
+  </div>
+
+  <!-- 引入思维导图模块 -->
+  <script src="mindmap.js"></script>
+  <script>
+    // 显示 Mock 数据
+    document.getElementById('mock-data-display').textContent = JSON.stringify(MOCK_DATA, null, 2);
+
+    function showStatus(message, isError = false) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = 'status ' + (isError ? 'error' : 'success');
+      setTimeout(() => {
+        status.className = 'status';
+      }, 5000);
+    }
+
+    function renderTest() {
+      try {
+        const previewArea = document.getElementById('preview-area');
+        previewArea.innerHTML = '';
+
+        const container = LightPickerMindMap.renderMindMap(MOCK_DATA);
+        previewArea.appendChild(container);
+
+        showStatus('✅ 思维导图渲染成功！');
+        console.log('Mind map rendered successfully');
+      } catch (error) {
+        showStatus('❌ 渲染失败: ' + error.message, true);
+        console.error('Render error:', error);
+      }
+    }
+
+    async function exportTest() {
+      try {
+        // 如果还没有渲染，先渲染
+        const existingContainer = document.getElementById('mindmap-container');
+        if (!existingContainer) {
+          renderTest();
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+
+        await LightPickerMindMap.exportMindMap(null, 'mindmap_test.png');
+        showStatus('✅ PNG 导出成功！文件已下载。');
+        console.log('PNG exported successfully');
+      } catch (error) {
+        showStatus('❌ 导出失败: ' + error.message, true);
+        console.error('Export error:', error);
+      }
+    }
+
+    // 页面加载后自动渲染
+    window.addEventListener('load', () => {
+      setTimeout(renderTest, 500);
+    });
+  </script>
+</body>
+</html>

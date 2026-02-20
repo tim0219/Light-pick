@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 拾光剪 Light Picker</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Noto Serif SC, Ma Shan Zheng -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Noto Serif SC', 'serif'],
+                        'art': ['Ma Shan Zheng', 'cursive'],
+                    },
+                    colors: {
+                        paper: {
+                            bg: '#F5F0E1',
+                            dark: '#E8DCC4',
+                        },
+                        text: {
+                            main: '#3D3D3D',
+                            accent: '#8B4513',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <!-- 小红书比例容器 3:4 (1080x1440) -->
+    <div id="main-container" class="paper-card relative overflow-hidden">
+        <!-- 纸张纹理叠加层 -->
+        <div class="paper-texture"></div>
+        
+        <!-- 主内容区 -->
+        <div class="relative z-10 h-full flex flex-col p-8">
+            <!-- 标题区 -->
+            <header class="text-center mb-8">
+                <h1 class="font-art text-5xl text-text-accent mb-3 tracking-wide">
+                    🎬 拾光剪
+                </h1>
+                <h2 class="font-serif text-2xl text-text-main font-semibold mb-2">
+                    Light Picker
+                </h2>
+                <p class="font-serif text-text-main/70 text-sm tracking-wider">
+                    让深度认知拥有动人皮囊
+                </p>
+            </header>
+            
+            <!-- 输入区 -->
+            <main class="flex-1 flex flex-col justify-center">
+                <div class="space-y-6">
+                    <!-- YouTube URL 输入框 -->
+                    <div class="input-group">
+                        <label for="youtube-url" class="font-serif text-text-main text-sm mb-2 block">
+                            粘贴 YouTube 视频链接
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="youtube-url" 
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                class="w-full px-4 py-3 bg-paper-dark/30 border-2 border-text-accent/20 rounded-lg
+                                       font-serif text-text-main placeholder-text-main/40
+                                       focus:outline-none focus:border-text-accent/50 transition-colors"
+                            >
+                            <div id="url-status" class="absolute right-3 top-1/2 -translate-y-1/2 hidden">
+                                <span class="text-green-600">✓</span>
+                            </div>
+                        </div>
+                        <p id="url-error" class="text-red-600 text-xs mt-1 hidden font-serif"></p>
+                    </div>
+                    
+                    <!-- 开始按钮 -->
+                    <button 
+                        id="start-btn"
+                        class="w-full py-4 bg-text-accent text-white font-serif text-lg rounded-lg
+                               hover:bg-text-accent/90 active:scale-[0.98] transition-all
+                               disabled:opacity-50 disabled:cursor-not-allowed
+                               shadow-lg shadow-text-accent/20"
+                    >
+                        <span id="btn-text">开始拾光</span>
+                        <span id="btn-loading" class="hidden">
+                            <svg class="animate-spin inline-block w-5 h-5 ml-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </main>
+            
+            <!-- 设置面板 -->
+            <footer class="mt-auto pt-6">
+                <div class="border-t border-text-accent/10 pt-4">
+                    <button 
+                        id="settings-toggle"
+                        class="flex items-center justify-between w-full text-text-main/60 hover:text-text-accent transition-colors"
+                    >
+                        <span class="font-serif text-sm">⚙️ 设置</span>
+                        <svg id="settings-arrow" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <div id="settings-panel" class="hidden mt-4 space-y-4">
+                        <div class="input-group">
+                            <label for="api-key" class="font-serif text-text-main text-sm mb-2 block">
+                                LLM API Key
+                            </label>
+                            <input 
+                                type="password" 
+                                id="api-key" 
+                                placeholder="sk-... (Kimi) 或 gsk-... (Groq)"
+                                class="w-full px-4 py-2 bg-paper-dark/30 border border-text-accent/20 rounded-lg
+                                       font-serif text-text-main placeholder-text-main/40 text-sm
+                                       focus:outline-none focus:border-text-accent/50 transition-colors"
+                            >
+                            <p class="text-text-main/50 text-xs mt-1 font-serif">
+                                支持 <a href="https://platform.moonshot.cn" target="_blank" class="text-text-accent hover:underline">Kimi</a>、
+                                <a href="https://console.groq.com" target="_blank" class="text-text-accent hover:underline">Groq</a>、OpenAI<br>
+                                仅存储在您的浏览器本地
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    
+    <!-- 结果展示区 -->
+    <div id="result-container" class="hidden paper-card relative overflow-hidden mt-8">
+        <div class="paper-texture"></div>
+        <div class="relative z-10 p-8">
+            <!-- 思维导图区域 -->
+            <div id="mindmap-section" class="mb-8">
+                <h3 class="font-art text-2xl text-text-accent mb-4">🗺️ 思维导图</h3>
+                <div id="mindmap-container"></div>
+                <button id="download-mindmap" class="mt-4 px-6 py-2 bg-text-accent text-white rounded-lg font-serif hover:bg-text-accent/90">
+                    下载思维导图
+                </button>
+            </div>
+            
+            <!-- 金句海报区域 -->
+            <div id="quotes-section">
+                <h3 class="font-art text-2xl text-text-accent mb-4">🖼️ 金句海报</h3>
+                <div id="quotes-container"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入模块 -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="ai-modules-browser.js"></script>
+    <script src="mindmap.js"></script>
+    <script src="quotes.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

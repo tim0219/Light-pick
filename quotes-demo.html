@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拾光剪 - 金句海报渲染测试</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+      background: #f0f0f0;
+      min-height: 100vh;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #8B7765 0%, #6D5D4D 100%);
+      color: white;
+      padding: 24px 32px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .header h1 {
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    .test-info {
+      background: white;
+      margin: 24px auto;
+      max-width: 1200px;
+      padding: 20px 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .test-info h2 {
+      font-size: 16px;
+      color: #3D3D3D;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E8DCC4;
+    }
+    
+    .test-info ul {
+      list-style: none;
+      color: #666;
+      font-size: 14px;
+      line-height: 2;
+    }
+    
+    .test-info li::before {
+      content: "✓ ";
+      color: #8B7765;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🌟 拾光剪 - 金句海报渲染测试</h1>
+    <p>小红书风格复古牛皮纸金句海报生成器</p>
+  </div>
+  
+  <div class="test-info">
+    <h2>功能说明</h2>
+    <ul>
+      <li>3×3 网格预览 - 9张金句海报同时展示</li>
+      <li>小红书风格 - 3:4比例，复古牛皮纸渐变背景</li>
+      <li>单张下载 - 每张海报右下角有独立下载按钮</li>
+      <li>批量导出 - 右下角悬浮按钮可一键导出全部9张PNG</li>
+      <li>高清输出 - 使用 html2canvas 2倍高清导出</li>
+    </ul>
+  </div>
+
+  <!-- 海报容器 -->
+  <div id="quotes-container"></div>
+
+  <!-- 引入金句海报模块 -->
+  <script src="quotes.js"></script>
+  <script>
+    // 页面加载完成后渲染海报
+    document.addEventListener('DOMContentLoaded', function() {
+      // 使用模块中的 Mock 数据渲染
+      QuotesModule.renderQuotes(QuotesModule.mockQuotesData);
+      
+      console.log('✅ 金句海报渲染完成');
+      console.log('📊 共渲染 9 张海报');
+      console.log('💡 提示：点击单张海报的"下载海报"按钮或右下角的"批量导出全部海报"按钮');
+    });
+  </script>
+</body>
+</html>
